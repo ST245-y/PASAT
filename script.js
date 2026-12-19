@@ -34,7 +34,9 @@ const keypadButtons = document.querySelectorAll(".answer-key");
 const breakOverlay = document.getElementById("break-overlay");
 const endOverlay = document.getElementById("end-overlay");
 
+// =================================
 // START GAME
+// =================================
 
 function startGame() {
     clearAllTimers();
@@ -49,22 +51,20 @@ function startGame() {
 
     resetButtons();
 
+    numberDisplay.classList.remove("correct-flash");
     feedbackDisplay.textContent = "";
-    numberDisplay.textContent = "—";
 
     document.getElementById("start-button").textContent = "Restart";
 
     startLevel();
 }
 
+// =================================
 // START LEVEL
+// =================================
 
 function startLevel() {
     running = true;
-
-    currentNumber = generateNumber();
-    correctAnswer = null;
-    answered = true;
 
     levelElapsed = 0;
     levelStartTime = Date.now();
@@ -72,8 +72,16 @@ function startLevel() {
     resetButtons();
 
     feedbackDisplay.textContent = "";
+    numberDisplay.classList.remove("correct-flash");
+
+    // FIRST NUMBER IS NOW AN ANSWER!
+    currentNumber = generateNumber();
 
     numberDisplay.textContent = currentNumber;
+
+    correctAnswer = currentNumber;
+
+    answered = false;
 
     updateTimer();
 
@@ -82,13 +90,17 @@ function startLevel() {
     scheduleNumber();
 }
 
+// =================================
 // RANDOM NUMBER
+// =================================
 
 function generateNumber() {
     return Math.floor(Math.random() * 9) + 1;
 }
 
-// DYNAMIC SPEED
+// =================================
+// PROGRESSIVELY FASTER NUMBERS
+// =================================
 
 function getCurrentInterval() {
     const settings = LEVEL_SETTINGS[level];
@@ -102,7 +114,9 @@ function getCurrentInterval() {
         (settings.start - settings.end) * progress;
 }
 
-// NUMBER SCHEDULING
+// =================================
+// NUMBER SEQUENCE
+// =================================
 
 function scheduleNumber() {
     if (!running) return;
@@ -115,26 +129,28 @@ function scheduleNumber() {
 
         if (!running) return;
 
-        levelElapsed = Math.min(
-            (Date.now() - levelStartTime) / 1000,
-            LEVEL_DURATION
-        );
+        levelElapsed = (Date.now() - levelStartTime) / 1000;
 
         if (levelElapsed >= LEVEL_DURATION) {
             finishLevel();
             return;
         }
 
-        if (correctAnswer !== null && !answered) {
+        // Unanswered question counts as incorrect.
+        if (!answered) {
             markIncorrect(null);
         }
 
+        // Remember the previous number internally.
         const previousNumber = currentNumber;
 
+        // Generate the next number.
         currentNumber = generateNumber();
 
+        // Answer is the sum of consecutive numbers.
         correctAnswer = previousNumber + currentNumber;
 
+        // Display ONLY the new number.
         numberDisplay.textContent = currentNumber;
 
         answered = false;
@@ -143,12 +159,17 @@ function scheduleNumber() {
 
         resetButtons();
 
+        numberDisplay.classList.remove("correct-flash");
+
+        // Schedule the next number.
         scheduleNumber();
 
     }, Math.min(interval, remaining * 1000));
 }
 
-// ANSWER SELECTION
+// =================================
+// KEYPAD ANSWER SELECTION
+// =================================
 
 keypadButtons.forEach(button => {
 
@@ -161,16 +182,22 @@ keypadButtons.forEach(button => {
         const selectedAnswer = Number(button.dataset.answer);
 
         if (selectedAnswer === correctAnswer) {
+
             markCorrect(button);
+
         } else {
+
             markIncorrect(button);
+
         }
 
     });
 
 });
 
+// =================================
 // CORRECT ANSWER
+// =================================
 
 function markCorrect(button) {
     if (answered) return;
@@ -190,12 +217,17 @@ function markCorrect(button) {
     clearTimeout(feedbackTimeout);
 
     feedbackTimeout = setTimeout(() => {
+
         numberDisplay.classList.remove("correct-flash");
+
         feedbackDisplay.textContent = "";
+
     }, 700);
 }
 
+// =================================
 // INCORRECT ANSWER
+// =================================
 
 function markIncorrect(button) {
     if (answered) return;
@@ -217,7 +249,9 @@ function markIncorrect(button) {
     }, 700);
 }
 
+// =================================
 // RESET BUTTON COLORS
+// =================================
 
 function resetButtons() {
     keypadButtons.forEach(button => {
@@ -225,12 +259,15 @@ function resetButtons() {
     });
 }
 
+// =================================
 // EXPLOSION SOUND
+// =================================
 
 let audioContext = null;
 
 function playExplosion() {
     try {
+
         const AudioContextClass =
             window.AudioContext || window.webkitAudioContext;
 
@@ -256,14 +293,19 @@ function playExplosion() {
         const data = buffer.getChannelData(0);
 
         for (let i = 0; i < data.length; i++) {
+
             const fade = Math.pow(1 - i / data.length, 2.5);
+
             data[i] = (Math.random() * 2 - 1) * fade;
+
         }
 
         const source = audioContext.createBufferSource();
+
         source.buffer = buffer;
 
         const filter = audioContext.createBiquadFilter();
+
         filter.type = "lowpass";
         filter.frequency.value = 750;
 
@@ -283,11 +325,13 @@ function playExplosion() {
         source.start();
 
     } catch (error) {
-        console.error("Could not play explosion sound:", error);
+        console.error("Explosion sound unavailable:", error);
     }
 }
 
+// =================================
 // CLOCK
+// =================================
 
 function updateClock() {
     if (!running) return;
@@ -301,7 +345,9 @@ function updateClock() {
     }
 }
 
-// TIMER DISPLAY
+// =================================
+// TIMER
+// =================================
 
 function updateTimer() {
     const remaining = Math.max(
@@ -310,6 +356,7 @@ function updateTimer() {
     );
 
     const minutes = Math.floor(remaining / 60);
+
     const seconds = remaining % 60;
 
     timerDisplay.textContent =
@@ -318,7 +365,9 @@ function updateTimer() {
         String(seconds).padStart(2, "0");
 }
 
-// LEVEL END
+// =================================
+// FINISH LEVEL
+// =================================
 
 function finishLevel() {
     if (!running) return;
@@ -329,17 +378,23 @@ function finishLevel() {
     clearInterval(clockInterval);
 
     levelElapsed = LEVEL_DURATION;
+
     updateTimer();
 
     if (level === 2) {
-        endGame();
-        return;
-    }
 
-    startBreak();
+        endGame();
+
+    } else {
+
+        startBreak();
+
+    }
 }
 
-// BREAK
+// =================================
+// TEN SECOND BREAK
+// =================================
 
 function startBreak() {
     breakOverlay.classList.remove("hidden");
@@ -355,6 +410,7 @@ function startBreak() {
         document.getElementById("break-countdown").textContent = remaining;
 
         if (remaining <= 0) {
+
             clearInterval(breakInterval);
 
             breakOverlay.classList.add("hidden");
@@ -362,12 +418,15 @@ function startBreak() {
             level = 2;
 
             startLevel();
+
         }
 
     }, 1000);
 }
 
+// =================================
 // END GAME
+// =================================
 
 function endGame() {
     clearAllTimers();
@@ -381,7 +440,9 @@ function endGame() {
     document.getElementById("start-button").textContent = "Start";
 }
 
+// =================================
 // CLEAR TIMERS
+// =================================
 
 function clearAllTimers() {
     clearTimeout(numberTimeout);
@@ -390,7 +451,9 @@ function clearAllTimers() {
     clearTimeout(feedbackTimeout);
 }
 
+// =================================
 // BUTTON EVENTS
+// =================================
 
 document.getElementById("start-button")
     .addEventListener("click", startGame);
