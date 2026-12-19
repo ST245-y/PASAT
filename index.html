@@ -9,85 +9,65 @@
 </head>
 <body>
 
-    <section id="start-screen" class="screen active">
-        <div class="start-container">
-            <h1>PASAT</h1>
-            <p class="subtitle">Paced Auditory Serial Addition Test</p>
-            <button id="start-button">START GAME</button>
+    <header class="top-bar">
+        <button id="start-button">Start</button>
+
+        <div class="score-container">
+            <div class="score-label">your score</div>
+            <div id="score">0</div>
         </div>
-    </section>
+    </header>
 
-    <section id="game-screen" class="screen">
+    <main id="game-area">
+        <div id="number-display">—</div>
 
-        <header class="game-header">
-            <div class="header-item">
-                <span class="header-label">LEVEL</span>
-                <span id="level">1</span>
-            </div>
+        <div id="feedback" aria-live="polite"></div>
 
-            <div class="header-item">
-                <span class="header-label">POINTS</span>
-                <span id="score">0</span>
-            </div>
+        <div id="keypad">
+            <button class="answer-key" data-answer="1">1</button>
+            <button class="answer-key" data-answer="2">2</button>
+            <button class="answer-key" data-answer="3">3</button>
+            <button class="answer-key" data-answer="4">4</button>
+            <button class="answer-key" data-answer="5">5</button>
 
-            <div class="header-item">
-                <span class="header-label">TIME</span>
-                <span id="timer">02:00</span>
-            </div>
-        </header>
+            <button class="answer-key" data-answer="6">6</button>
+            <button class="answer-key" data-answer="7">7</button>
+            <button class="answer-key" data-answer="8">8</button>
+            <button class="answer-key" data-answer="9">9</button>
+            <button class="answer-key" data-answer="10">10</button>
 
-        <main class="game-content">
+            <button class="answer-key" data-answer="11">11</button>
+            <button class="answer-key" data-answer="12">12</button>
+            <button class="answer-key" data-answer="13">13</button>
+            <button class="answer-key" data-answer="14">14</button>
+            <button class="answer-key" data-answer="15">15</button>
 
-            <div id="number-display" class="number-display">0</div>
+            <button class="answer-key" data-answer="16">16</button>
+            <button class="answer-key" data-answer="17">17</button>
+            <button class="answer-key" data-answer="18">18</button>
+            <button class="answer-key" data-answer="19">19</button>
+            <button class="answer-key" data-answer="20">20</button>
+        </div>
+    </main>
 
-            <div id="feedback" class="feedback"></div>
+    <div id="timer">02:00</div>
 
-            <input
-                type="text"
-                id="answer-input"
-                placeholder="?"
-                readonly
-                autocomplete="off"
-            >
-
-            <div class="keypad">
-                <button class="key" data-number="1">1</button>
-                <button class="key" data-number="2">2</button>
-                <button class="key" data-number="3">3</button>
-
-                <button class="key" data-number="4">4</button>
-                <button class="key" data-number="5">5</button>
-                <button class="key" data-number="6">6</button>
-
-                <button class="key" data-number="7">7</button>
-                <button class="key" data-number="8">8</button>
-                <button class="key" data-number="9">9</button>
-
-                <button class="key clear-key" id="clear-button">C</button>
-                <button class="key" data-number="0">0</button>
-                <button class="key enter-key" id="enter-button">✓</button>
-            </div>
-
-        </main>
-    </section>
-
-    <section id="break-screen" class="screen">
-        <div class="start-container">
+    <div id="break-overlay" class="overlay hidden">
+        <div class="overlay-content">
             <h1>LEVEL 1 COMPLETE</h1>
-            <p class="subtitle">Get ready for Level 2</p>
-            <div id="break-timer" class="timer-display">00:10</div>
-            <p class="subtitle">POINTS: <span id="break-score">0</span></p>
+            <p>Get ready for Level 2</p>
+            <div id="break-countdown">10</div>
         </div>
-    </section>
+    </div>
 
-    <section id="end-screen" class="screen">
-        <div class="start-container">
+    <div id="end-overlay" class="overlay hidden">
+        <div class="overlay-content">
             <h1>GAME COMPLETE</h1>
-            <p class="subtitle">Final Score</p>
-            <div id="final-score" class="final-score">0</div>
-            <button id="restart-button">PLAY AGAIN</button>
+            <p>Your final score</p>
+            <div id="final-score">0</div>
+            <button id="play-again">Play Again</button>
         </div>
-    </section>
+    </div>
 
     <script src="script.js"></script>
 </body>
