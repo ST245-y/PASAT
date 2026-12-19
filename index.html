@@ -4,71 +4,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f4f7fb">
+    <meta name="description" content="PASAT Challenge">
+
     <title>PASAT Challenge</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
 </head>
+
 <body>
 
     <header class="top-bar">
-        <button id="start-button">Start</button>
+
+        <button id="start-button" type="button">
+            Start
+        </button>
 
         <div class="score-container">
             <div class="score-label">your score</div>
-            <div id="score">0</div>
+            <div id="score" aria-live="polite">0</div>
         </div>
+
     </header>
 
     <main id="game-area">
-        <div id="number-display">—</div>
 
-        <div id="feedback" aria-live="polite"></div>
+        <div
+            id="number-display"
+            aria-label="Current number"
+            aria-live="off"
+        >—</div>
 
-        <div id="keypad">
-            <button class="answer-key" data-answer="1">1</button>
-            <button class="answer-key" data-answer="2">2</button>
-            <button class="answer-key" data-answer="3">3</button>
-            <button class="answer-key" data-answer="4">4</button>
-            <button class="answer-key" data-answer="5">5</button>
+        <div
+            id="feedback"
+            aria-live="polite"
+            aria-atomic="true"
+        ></div>
 
-            <button class="answer-key" data-answer="6">6</button>
-            <button class="answer-key" data-answer="7">7</button>
-            <button class="answer-key" data-answer="8">8</button>
-            <button class="answer-key" data-answer="9">9</button>
-            <button class="answer-key" data-answer="10">10</button>
+        <div id="keypad" aria-label="Answer keypad">
 
-            <button class="answer-key" data-answer="11">11</button>
-            <button class="answer-key" data-answer="12">12</button>
-            <button class="answer-key" data-answer="13">13</button>
-            <button class="answer-key" data-answer="14">14</button>
-            <button class="answer-key" data-answer="15">15</button>
+            <button type="button" class="answer-key" data-answer="1">1</button>
+            <button type="button" class="answer-key" data-answer="2">2</button>
+            <button type="button" class="answer-key" data-answer="3">3</button>
+            <button type="button" class="answer-key" data-answer="4">4</button>
+            <button type="button" class="answer-key" data-answer="5">5</button>
 
-            <button class="answer-key" data-answer="16">16</button>
-            <button class="answer-key" data-answer="17">17</button>
-            <button class="answer-key" data-answer="18">18</button>
-            <button class="answer-key" data-answer="19">19</button>
-            <button class="answer-key" data-answer="20">20</button>
+            <button type="button" class="answer-key" data-answer="6">6</button>
+            <button type="button" class="answer-key" data-answer="7">7</button>
+            <button type="button" class="answer-key" data-answer="8">8</button>
+            <button type="button" class="answer-key" data-answer="9">9</button>
+            <button type="button" class="answer-key" data-answer="10">10</button>
+
+            <button type="button" class="answer-key" data-answer="11">11</button>
+            <button type="button" class="answer-key" data-answer="12">12</button>
+            <button type="button" class="answer-key" data-answer="13">13</button>
+            <button type="button" class="answer-key" data-answer="14">14</button>
+            <button type="button" class="answer-key" data-answer="15">15</button>
+
+            <button type="button" class="answer-key" data-answer="16">16</button>
+            <button type="button" class="answer-key" data-answer="17">17</button>
+            <button type="button" class="answer-key" data-answer="18">18</button>
+            <button type="button" class="answer-key" data-answer="19">19</button>
+            <button type="button" class="answer-key" data-answer="20">20</button>
+
         </div>
+
     </main>
 
-    <div id="timer">02:00</div>
+    <div id="timer" aria-label="Time remaining">
+        02:00
+    </div>
 
-    <div id="break-overlay" class="overlay hidden">
+    <!-- LEVEL BREAK -->
+
+    <div
+        id="break-overlay"
+        class="overlay hidden"
+        aria-hidden="true"
+    >
+
         <div class="overlay-content">
+
             <h1>LEVEL 1 COMPLETE</h1>
+
             <p>Get ready for Level 2</p>
+
             <div id="break-countdown">10</div>
+
         </div>
+
     </div>
 
-    <div id="end-overlay" class="overlay hidden">
+    <!-- GAME COMPLETE -->
+
+    <div
+        id="end-overlay"
+        class="overlay hidden"
+        aria-hidden="true"
+    >
+
         <div class="overlay-content">
+
             <h1>GAME COMPLETE</h1>
+
             <p>Your final score</p>
+
             <div id="final-score">0</div>
-            <button id="play-again">Play Again</button>
+
+            <button id="play-again" type="button">
+                Play Again
+            </button>
+
         </div>
+
     </div>
 
-    <script src="script.js"></script>
 </body>
 </html>
