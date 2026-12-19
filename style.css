@@ -23,6 +23,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    z-index: 2;
 }
 
 #start-button {
@@ -62,31 +63,44 @@ body {
     color: #294a70;
 }
 
-/* MAIN GAME AREA */
+/* GAME LAYOUT */
 
 #game-area {
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+        "number keypad"
+        "feedback keypad";
+
     align-items: center;
     justify-content: center;
-    padding: 110px 25px 85px;
+    gap: 12px;
+    padding: 125px 35px 75px;
 }
 
-/* NUMBER */
+/* NUMBER DISPLAY */
 
 #number-display {
-    width: 290px;
-    height: 220px;
+    grid-area: number;
+    justify-self: center;
+
+    width: min(100%, 330px);
+    height: 230px;
+
     background: white;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 100px;
+
+    font-size: 110px;
     font-weight: bold;
     color: #203b5e;
-    margin-bottom: 12px;
-    transition: background 0.12s;
+
+    transition: background 0.15s;
 }
 
 #number-display.correct-flash {
@@ -96,34 +110,44 @@ body {
 /* FEEDBACK */
 
 #feedback {
-    height: 30px;
-    font-size: 19px;
+    grid-area: feedback;
+    min-height: 35px;
+    text-align: center;
+    font-size: 18px;
     font-weight: bold;
     letter-spacing: 2px;
     color: white;
-    text-align: center;
 }
 
-/* ANSWER KEYPAD */
+/* KEYPAD ON RIGHT */
 
 #keypad {
+    grid-area: keypad;
+
     display: grid;
-    grid-template-columns: repeat(4, 65px);
-    gap: 8px;
+    grid-template-columns: repeat(4, 48px);
+    grid-template-rows: repeat(5, 43px);
+
+    gap: 6px;
     justify-content: center;
-    margin-top: 12px;
+    align-content: center;
 }
 
 .answer-key {
-    width: 65px;
-    height: 55px;
+    width: 48px;
+    height: 43px;
+
     background: #dce6ee;
     color: #203b5e;
+
     border: 2px solid #c4d2df;
-    border-radius: 7px;
-    font-size: 23px;
+    border-radius: 6px;
+
+    font-size: 18px;
     font-weight: bold;
+
     cursor: pointer;
+
     transition: background 0.12s, transform 0.12s;
 }
 
@@ -132,7 +156,7 @@ body {
 }
 
 .answer-key:active {
-    transform: scale(0.94);
+    transform: scale(0.93);
 }
 
 .answer-key.correct {
@@ -212,7 +236,7 @@ body {
     cursor: pointer;
 }
 
-/* MOBILE */
+/* SMALL SCREENS */
 
 @media (max-width: 500px) {
     .top-bar {
@@ -222,43 +246,52 @@ body {
     }
 
     #start-button {
-        padding: 11px 22px;
+        padding: 10px 20px;
         font-size: 17px;
     }
 
     .score-label {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     #score {
-        width: 85px;
-        height: 65px;
-        font-size: 35px;
+        width: 75px;
+        height: 60px;
+        font-size: 32px;
     }
 
     #game-area {
-        padding-top: 100px;
-        padding-bottom: 75px;
+        padding: 100px 12px 65px;
+        gap: 6px;
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     #number-display {
-        width: 230px;
+        width: 100%;
+        max-width: 210px;
         height: 165px;
-        font-size: 80px;
+        font-size: 75px;
     }
 
     #keypad {
-        grid-template-columns: repeat(4, 55px);
-        gap: 6px;
+        grid-template-columns: repeat(4, 39px);
+        grid-template-rows: repeat(5, 39px);
+        gap: 5px;
     }
 
     .answer-key {
-        width: 55px;
-        height: 48px;
-        font-size: 20px;
+        width: 39px;
+        height: 39px;
+        font-size: 15px;
+    }
+
+    #feedback {
+        font-size: 13px;
+        letter-spacing: 1px;
     }
 
     #timer {
         bottom: 12px;
+        font-size: 19px;
     }
 }
