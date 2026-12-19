@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PASAT Challenge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- START SCREEN -->
+    <section id="start-screen" class="screen active">
+        <div class="start-container">
+            <h1>PASAT</h1>
+            <p class="subtitle">Paced Auditory Serial Addition Test</p>
+            <button id="start-button">START GAME</button>
+        </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="screen">
+
+        <header class="game-header">
+            <div class="level-display">
+                LEVEL <span id="level">1</span>
+            </div>
+
+            <div class="timer-display" id="timer">
+                02:00
+            </div>
+        </header>
+
+        <main class="game-content">
+
+            <div id="number-display" class="number-display">
+                0
+            </div>
+
+            <div class="answer-container">
+                <input
+                    type="text"
+                    id="answer-input"
+                    placeholder="?"
+                    readonly
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="keypad">
+                <button class="key" data-number="1">1</button>
+                <button class="key" data-number="2">2</button>
+                <button class="key" data-number="3">3</button>
+
+                <button class="key" data-number="4">4</button>
+                <button class="key" data-number="5">5</button>
+                <button class="key" data-number="6">6</button>
+
+                <button class="key" data-number="7">7</button>
+                <button class="key" data-number="8">8</button>
+                <button class="key" data-number="9">9</button>
+
+                <button class="key clear-key" id="clear-button">C</button>
+                <button class="key" data-number="0">0</button>
+                <button class="key enter-key" id="enter-button">✓</button>
+            </div>
+
+        </main>
+    </section>
+
+    <!-- BREAK SCREEN -->
+    <section id="break-screen" class="screen">
+        <div class="start-container">
+            <h1>LEVEL 1 COMPLETE</h1>
+            <p class="subtitle">Get ready for Level 2</p>
+            <div id="break-timer" class="timer-display">00:10</div>
+        </div>
+    </section>
+
+    <!-- END SCREEN -->
+    <section id="end-screen" class="screen">
+        <div class="start-container">
+            <h1>GAME COMPLETE</h1>
+            <p class="subtitle">You finished the PASAT challenge!</p>
+            <button id="restart-button">PLAY AGAIN</button>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
