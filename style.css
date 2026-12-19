@@ -1,20 +1,217 @@
 
-.answer-key {
-    width: 48px;
-    height: 43px;
-    background-color: #dce6ee;
-    color: #203b5e;
-    border: 2px solid #c4d2df;
-    border-radius: 6px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
+/* ==========================================
+   GLOBAL
+========================================== */
 
-    /* No background transitions */
-    transition: transform 0.1s;
+* {
+    box-sizing: border-box;
 }
 
-.answer-key:hover {
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    background: #f4f7fb;
+    color: #203b5e;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================
+   TOP BAR
+========================================== */
+
+.top-bar {
+    width: 100%;
+    min-height: 90px;
+
+    padding: 18px 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+}
+
+#start-button {
+    min-width: 105px;
+    padding: 12px 20px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #294e77;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+#start-button:hover {
+    background: #1c3b60;
+}
+
+#start-button:active {
+    transform: scale(0.96);
+}
+
+#start-button:focus-visible,
+#play-again:focus-visible,
+.answer-key:focus-visible {
+    outline: 3px solid #e5a93d;
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   SCORE
+========================================== */
+
+.score-container {
+    text-align: center;
+    min-width: 75px;
+}
+
+.score-label {
+    color: #70849b;
+
+    font-size: 12px;
+    font-weight: bold;
+
+    text-transform: lowercase;
+    letter-spacing: 0.5px;
+}
+
+#score {
+    margin-top: 3px;
+
+    font-size: 27px;
+    font-weight: bold;
+
+    color: #203b5e;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   GAME AREA
+========================================== */
+
+#game-area {
+    width: 100%;
+
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px 15px 35px;
+}
+
+/* ==========================================
+   NUMBER DISPLAY
+========================================== */
+
+#number-display {
+    width: 100%;
+    min-height: 155px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #203b5e;
+
+    font-size: clamp(90px, 15vw, 145px);
+    font-weight: bold;
+
+    line-height: 1;
+
+    font-variant-numeric: tabular-nums;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ==========================================
+   FEEDBACK
+========================================== */
+
+#feedback {
+    min-height: 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* ==========================================
+   KEYPAD
+========================================== */
+
+#keypad {
+    width: min(100%, 350px);
+
+    display: grid;
+
+    grid-template-columns: repeat(5, 1fr);
+
+    gap: 10px;
+
+    margin-top: 10px;
+}
+
+.answer-key {
+    width: 100%;
+    height: 48px;
+
+    padding: 0;
+
+    background-color: #dce6ee;
+    color: #203b5e;
+
+    border: 2px solid #c4d2df;
+    border-radius: 7px;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.1s ease,
+        background-color 0.08s ease;
+
+    -webkit-tap-highlight-color: transparent;
+
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.answer-key:hover:not(.correct):not(.incorrect) {
     background-color: #ffffff;
 }
 
@@ -22,14 +219,209 @@
     transform: scale(0.94);
 }
 
+/* ==========================================
+   CORRECT FEEDBACK
+========================================== */
+
 .answer-key.correct {
     background-color: #39c96b !important;
     border-color: #239b4b !important;
+
     color: #ffffff !important;
 }
+
+/* ==========================================
+   INCORRECT FEEDBACK
+========================================== */
 
 .answer-key.incorrect {
     background-color: #e94b55 !important;
     border-color: #bd303b !important;
+
     color: #ffffff !important;
+}
+
+/* ==========================================
+   TIMER
+========================================== */
+
+#timer {
+    margin: 0 0 30px;
+
+    color: #203b5e;
+
+    font-size: 35px;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+
+    transition: color 0.15s;
+}
+
+#timer.urgent {
+    color: #d58b24;
+}
+
+#timer.critical {
+    color: #e13e48;
+}
+
+/* ==========================================
+   OVERLAYS
+========================================== */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(20, 37, 58, 0.78);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-content {
+    width: min(100%, 390px);
+
+    padding: 40px 25px;
+
+    border-radius: 15px;
+
+    background: #ffffff;
+
+    text-align: center;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.overlay-content h1 {
+    margin: 0 0 15px;
+
+    color: #203b5e;
+
+    font-size: 25px;
+}
+
+.overlay-content p {
+    color: #70849b;
+
+    font-size: 16px;
+}
+
+/* ==========================================
+   BREAK COUNTDOWN
+========================================== */
+
+#break-countdown {
+    margin-top: 20px;
+
+    color: #294e77;
+
+    font-size: 65px;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   FINAL SCORE
+========================================== */
+
+#final-score {
+    margin: 20px 0 25px;
+
+    color: #294e77;
+
+    font-size: 65px;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+}
+
+#play-again {
+    padding: 13px 25px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #294e77;
+    color: white;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+#play-again:hover {
+    background: #1c3b60;
+}
+
+#play-again:active {
+    transform: scale(0.96);
+}
+
+/* ==========================================
+   SMALL SCREENS
+========================================== */
+
+@media (max-width: 480px) {
+
+    .top-bar {
+        min-height: 75px;
+        padding: 12px 18px;
+    }
+
+    #game-area {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    #number-display {
+        min-height: 135px;
+    }
+
+    #keypad {
+        max-width: 330px;
+        gap: 7px;
+    }
+
+    .answer-key {
+        height: 46px;
+        font-size: 16px;
+    }
+
+    #timer {
+        font-size: 30px;
+        margin-bottom: 25px;
+    }
+
+    .overlay-content {
+        padding: 32px 18px;
+    }
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }
