@@ -320,7 +320,8 @@ function handleMissedAnswer() {
 
   decreaseDifficulty();
 
-  playMissedSound();
+  // Use the exact same sound as an incorrect answer.
+  playErrorSound();
 }
 // --------------------------------------------------
 // VISUAL FEEDBACK
@@ -418,50 +419,6 @@ function playErrorSound() {
 
   } catch (error) {
     // Audio is optional. The game continues if unavailable.
-  }
-}
-
-function playMissedSound() {
-  try {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
-    if (!AudioContextClass) return;
-
-    if (!state.audioContext) {
-      state.audioContext = new AudioContextClass();
-    }
-
-    const context = state.audioContext;
-
-    if (context.state === "suspended") {
-      context.resume();
-    }
-
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = 850;
-
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.12,
-      context.currentTime + 0.01
-    );
-    gain.gain.exponentialRampToValueAtTime(
-      0.0001,
-      context.currentTime + 0.12
-    );
-
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.13);
-
-  } catch (error) {
-    // Audio is optional.
   }
 }
 
