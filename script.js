@@ -3,12 +3,9 @@
 
 /* ==========================================
    PASAT CHALLENGE
-   Centralized game and timing controller
 ========================================== */
 
-/* ==========================================
-   CONFIGURATION
-========================================== */
+/* CONFIGURATION */
 
 const CONFIG = Object.freeze({
     LEVEL_DURATION: 120,
@@ -31,9 +28,7 @@ const CONFIG = Object.freeze({
     }
 });
 
-/* ==========================================
-   GAME STATE
-========================================== */
+/* GAME STATE */
 
 const state = {
     level: 1,
@@ -61,9 +56,7 @@ const state = {
     audioContext: null
 };
 
-/* ==========================================
-   DOM ELEMENTS
-========================================== */
+/* DOM ELEMENTS */
 
 const elements = {
     startButton: document.getElementById("start-button"),
@@ -73,8 +66,6 @@ const elements = {
     scoreDisplay: document.getElementById("score"),
     timerDisplay: document.getElementById("timer"),
     feedbackDisplay: document.getElementById("feedback"),
-
-    keypad: document.getElementById("keypad"),
 
     breakOverlay: document.getElementById("break-overlay"),
     endOverlay: document.getElementById("end-overlay"),
@@ -88,22 +79,18 @@ const keypadButtons = [
 ];
 
 /* ==========================================
-   VALIDATE HTML
+   VALIDATION
 ========================================== */
 
 function validateElements() {
     for (const [name, element] of Object.entries(elements)) {
         if (!element) {
-            throw new Error(
-                `PASAT initialization failed: Missing element "${name}".`
-            );
+            throw new Error(`Missing HTML element: ${name}`);
         }
     }
 
     if (keypadButtons.length !== 20) {
-        throw new Error(
-            `PASAT initialization failed: Expected 20 keypad buttons, found ${keypadButtons.length}.`
-        );
+        throw new Error("Expected exactly 20 keypad buttons.");
     }
 
     const answers = keypadButtons.map(button =>
@@ -112,15 +99,13 @@ function validateElements() {
 
     for (let i = 1; i <= 20; i++) {
         if (!answers.includes(i)) {
-            throw new Error(
-                `PASAT initialization failed: Missing answer button ${i}.`
-            );
+            throw new Error(`Missing keypad answer: ${i}`);
         }
     }
 }
 
 /* ==========================================
-   RANDOM NUMBER GENERATION
+   RANDOM NUMBER
 ========================================== */
 
 function generateNumber() {
@@ -128,7 +113,7 @@ function generateNumber() {
 }
 
 /* ==========================================
-   TIMER CLEANUP
+   TIMER MANAGEMENT
 ========================================== */
 
 function clearRoundTimeout() {
@@ -159,12 +144,11 @@ function stopAllTimers() {
 
     clearAllFlashes();
 
-    // Invalidate callbacks from previous rounds.
     state.roundId++;
 }
 
 /* ==========================================
-   START / RESTART
+   START GAME
 ========================================== */
 
 function startGame() {
@@ -185,7 +169,6 @@ function startGame() {
     state.levelStartTime = 0;
 
     elements.scoreDisplay.textContent = "0";
-
     elements.numberDisplay.textContent = "—";
     elements.feedbackDisplay.textContent = "";
 
@@ -225,28 +208,23 @@ function startLevel() {
     state.levelStartTime = Date.now();
     state.levelElapsed = 0;
 
-    // Generate the first number.
     state.currentNumber = generateNumber();
 
-    // The first response is the first number itself.
+    // First answer is the first number itself.
     state.correctAnswer = state.currentNumber;
 
     state.answered = false;
 
-    elements.numberDisplay.textContent =
-        state.currentNumber;
-
+    elements.numberDisplay.textContent = state.currentNumber;
     elements.feedbackDisplay.textContent = "";
 
     updateTimer();
 
-    // The clock only handles level timing and display.
     state.clockInterval = setInterval(
         updateClock,
         CONFIG.CLOCK_REFRESH
     );
 
-    // Begin the first response window.
     scheduleNextNumber();
 }
 
@@ -257,24 +235,16 @@ function startLevel() {
 function updateElapsedTime() {
     if (!state.running) return;
 
-    state.levelElapsed = Math.max(
-        0,
-        (Date.now() - state.levelStartTime) / 1000
-    );
+    state.levelElapsed =
+        (Date.now() - state.levelStartTime) / 1000;
 }
 
 /* ==========================================
-   DIFFICULTY CURVE
+   DIFFICULTY
 ========================================== */
 
 function getCurrentInterval() {
     const settings = CONFIG.LEVELS[state.level];
-
-    if (!settings) {
-        throw new Error(
-            `Invalid level: ${state.level}`
-        );
-    }
 
     const progress = Math.min(
         Math.max(
@@ -284,10 +254,7 @@ function getCurrentInterval() {
         1
     );
 
-    const curve = Math.pow(
-        progress,
-        settings.curve
-    );
+    const curve = Math.pow(progress, settings.curve);
 
     return settings.startInterval -
         (
@@ -297,7 +264,7 @@ function getCurrentInterval() {
 }
 
 /* ==========================================
-   CHECK LEVEL STATUS
+   LEVEL STATUS
 ========================================== */
 
 function checkLevelStatus() {
@@ -314,7 +281,7 @@ function checkLevelStatus() {
 }
 
 /* ==========================================
-   ROUND SCHEDULER
+   SCHEDULE NEXT NUMBER
 ========================================== */
 
 function scheduleNextNumber() {
@@ -336,41 +303,31 @@ function scheduleNextNumber() {
 
     const interval = getCurrentInterval();
 
-    const delay = Math.min(
-        interval,
-        remainingMs
-    );
+    const delay = Math.min(interval, remainingMs);
 
-    // Capture this round's identity.
     const scheduledRoundId = ++state.roundId;
 
     state.roundTimeout = setTimeout(() => {
 
-        // Ignore stale callbacks.
-        if (scheduledRoundId !== state.roundId) {
-            return;
-        }
-
+        if (scheduledRoundId !== state.roundId) return;
         if (!state.running) return;
 
         state.roundTimeout = null;
 
         if (!checkLevelStatus()) return;
 
-        // No answer before the response window expired.
         if (!state.answered) {
             handleMissedAnswer();
             return;
         }
 
-        // Correctly answered: move to the next number.
         advanceNumber();
 
     }, delay);
 }
 
 /* ==========================================
-   ADVANCE TO NEXT NUMBER
+   ADVANCE NUMBER
 ========================================== */
 
 function advanceNumber() {
@@ -378,29 +335,25 @@ function advanceNumber() {
 
     if (!checkLevelStatus()) return;
 
-    // Cancel and invalidate the previous round.
+    // Invalidate the previous response window.
     clearRoundTimeout();
-
     state.roundId++;
 
     const previousNumber = state.currentNumber;
-
     const nextNumber = generateNumber();
 
-    // The answer is the sum of consecutive numbers.
+    // Always add consecutive displayed numbers.
     state.correctAnswer = previousNumber + nextNumber;
 
     state.currentNumber = nextNumber;
-
     state.answered = false;
 
-    // Show only the newly generated number.
-    elements.numberDisplay.textContent =
-        state.currentNumber;
+    // Never show the previous number.
+    elements.numberDisplay.textContent = nextNumber;
 
     elements.feedbackDisplay.textContent = "";
 
-    // Start one new response window.
+    // Start a new response window.
     scheduleNextNumber();
 }
 
@@ -410,22 +363,14 @@ function advanceNumber() {
 
 function handleAnswer(button) {
     if (!state.running) return;
-
     if (state.phase !== "playing") return;
-
     if (state.answered) return;
 
     if (!checkLevelStatus()) return;
 
     const selected = Number(button.dataset.answer);
 
-    if (
-        !Number.isInteger(selected) ||
-        selected < 1 ||
-        selected > 20
-    ) {
-        return;
-    }
+    if (!Number.isInteger(selected)) return;
 
     if (selected === state.correctAnswer) {
         handleCorrectAnswer(button);
@@ -443,19 +388,17 @@ function handleCorrectAnswer(button) {
 
     if (!checkLevelStatus()) return;
 
-    // Lock the current question immediately.
+    // Lock immediately to prevent duplicate clicks.
     state.answered = true;
 
     state.score++;
 
-    elements.scoreDisplay.textContent =
-        state.score;
+    elements.scoreDisplay.textContent = state.score;
 
     flashButton(button, "correct");
 
-    // IMPORTANT:
-    // Keep the existing timeout.
-    // The next number appears at its scheduled time.
+    // Immediately show the next number.
+    advanceNumber();
 }
 
 /* ==========================================
@@ -467,14 +410,13 @@ function handleWrongAnswer(button) {
 
     if (!checkLevelStatus()) return;
 
-    // Lock before triggering any other action.
     state.answered = true;
 
     flashButton(button, "incorrect");
 
     playExplosion();
 
-    // Immediately advance to a new number.
+    // Immediately show the next number.
     advanceNumber();
 }
 
@@ -491,41 +433,31 @@ function handleMissedAnswer() {
 
     playExplosion();
 
-    // Automatically continue.
     advanceNumber();
 }
 
 /* ==========================================
-   VISUAL FEEDBACK
+   BUTTON FEEDBACK
 ========================================== */
 
 function flashButton(button, color) {
 
-    // Remove only the existing timer for this button.
-    const existingTimer =
-        state.flashTimers.get(button);
+    const existingTimer = state.flashTimers.get(button);
 
     if (existingTimer !== undefined) {
         clearTimeout(existingTimer);
         state.flashTimers.delete(button);
     }
 
-    button.classList.remove(
-        "correct",
-        "incorrect"
-    );
+    button.classList.remove("correct", "incorrect");
 
-    // Force the browser to register the reset.
     void button.offsetWidth;
 
     button.classList.add(color);
 
     const timer = setTimeout(() => {
 
-        button.classList.remove(
-            "correct",
-            "incorrect"
-        );
+        button.classList.remove("correct", "incorrect");
 
         state.flashTimers.delete(button);
 
@@ -535,7 +467,7 @@ function flashButton(button, color) {
 }
 
 /* ==========================================
-   CLEAR VISUAL FEEDBACK
+   CLEAR FEEDBACK
 ========================================== */
 
 function clearAllFlashes() {
@@ -547,19 +479,14 @@ function clearAllFlashes() {
     state.flashTimers.clear();
 
     keypadButtons.forEach(button => {
-        button.classList.remove(
-            "correct",
-            "incorrect"
-        );
+        button.classList.remove("correct", "incorrect");
     });
 
-    elements.numberDisplay.classList.remove(
-        "correct-flash"
-    );
+    elements.numberDisplay.classList.remove("correct-flash");
 }
 
 /* ==========================================
-   EXPLOSION AUDIO
+   EXPLOSION SOUND
 ========================================== */
 
 function playExplosion() {
@@ -581,10 +508,7 @@ function playExplosion() {
 
         if (context.state === "suspended") {
             context.resume().catch(error => {
-                console.error(
-                    "Audio resume error:",
-                    error
-                );
+                console.error("Audio resume error:", error);
             });
         }
 
@@ -600,22 +524,18 @@ function playExplosion() {
         const data = buffer.getChannelData(0);
 
         for (let i = 0; i < data.length; i++) {
-
             const fade = Math.pow(
                 1 - i / data.length,
                 2.5
             );
 
-            data[i] =
-                (Math.random() * 2 - 1) * fade;
+            data[i] = (Math.random() * 2 - 1) * fade;
         }
 
         const source = context.createBufferSource();
-
         source.buffer = buffer;
 
         const filter = context.createBiquadFilter();
-
         filter.type = "lowpass";
         filter.frequency.value = 750;
 
@@ -638,22 +558,18 @@ function playExplosion() {
         source.start();
 
     } catch (error) {
-        console.error(
-            "Explosion sound error:",
-            error
-        );
+        console.error("Explosion sound error:", error);
     }
 }
 
 /* ==========================================
-   LEVEL CLOCK
+   CLOCK
 ========================================== */
 
 function updateClock() {
     if (!state.running) return;
 
     updateElapsedTime();
-
     updateTimer();
 
     if (state.levelElapsed >= CONFIG.LEVEL_DURATION) {
@@ -670,8 +586,7 @@ function updateTimer() {
     const remaining = Math.max(
         0,
         Math.ceil(
-            CONFIG.LEVEL_DURATION -
-            state.levelElapsed
+            CONFIG.LEVEL_DURATION - state.levelElapsed
         )
     );
 
@@ -701,10 +616,8 @@ function updateTimer() {
 function finishLevel() {
     if (!state.running) return;
 
-    // Lock all gameplay before transitioning.
     state.running = false;
     state.answered = true;
-
     state.phase = "transition";
 
     clearRoundTimeout();
@@ -730,17 +643,13 @@ function finishLevel() {
 function startBreak() {
 
     clearBreak();
+    clearAllFlashes();
 
     state.phase = "break";
 
-    clearAllFlashes();
-
     elements.breakOverlay.classList.remove("hidden");
 
-    elements.breakOverlay.setAttribute(
-        "aria-hidden",
-        "false"
-    );
+    elements.breakOverlay.setAttribute("aria-hidden", "false");
 
     const breakEndTime =
         Date.now() + CONFIG.BREAK_DURATION * 1000;
@@ -752,12 +661,8 @@ function startBreak() {
             breakEndTime - Date.now()
         );
 
-        const remaining = Math.ceil(
-            remainingMs / 1000
-        );
-
         elements.breakCountdown.textContent =
-            remaining;
+            Math.ceil(remainingMs / 1000);
 
         if (remainingMs <= 0) {
 
@@ -794,20 +699,15 @@ function endGame() {
 
     state.running = false;
     state.answered = true;
-
     state.phase = "ended";
 
     stopAllTimers();
 
-    elements.finalScore.textContent =
-        state.score;
+    elements.finalScore.textContent = state.score;
 
     elements.endOverlay.classList.remove("hidden");
 
-    elements.endOverlay.setAttribute(
-        "aria-hidden",
-        "false"
-    );
+    elements.endOverlay.setAttribute("aria-hidden", "false");
 
     elements.startButton.textContent = "Start";
 }
@@ -817,11 +717,9 @@ function endGame() {
 ========================================== */
 
 keypadButtons.forEach(button => {
-
     button.addEventListener("click", () => {
         handleAnswer(button);
     });
-
 });
 
 elements.startButton.addEventListener(
@@ -846,23 +744,14 @@ function initializeGame() {
     state.phase = "idle";
 
     elements.numberDisplay.textContent = "—";
-
     elements.scoreDisplay.textContent = "0";
-
     elements.timerDisplay.textContent = "02:00";
 
     elements.breakOverlay.classList.add("hidden");
     elements.endOverlay.classList.add("hidden");
 
-    elements.breakOverlay.setAttribute(
-        "aria-hidden",
-        "true"
-    );
-
-    elements.endOverlay.setAttribute(
-        "aria-hidden",
-        "true"
-    );
+    elements.breakOverlay.setAttribute("aria-hidden", "true");
+    elements.endOverlay.setAttribute("aria-hidden", "true");
 
     clearAllFlashes();
 }
