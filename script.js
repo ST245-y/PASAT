@@ -137,9 +137,12 @@ function startLevel(levelNumber) {
     }
   }, 100);
 
-  // First number is a lead-in. No answer is required.
   showFirstNumber();
 }
+
+// --------------------------------------------------
+// FIRST NUMBER
+// --------------------------------------------------
 
 function showFirstNumber() {
   const number = generateNumber();
@@ -147,8 +150,13 @@ function showFirstNumber() {
   state.currentNumber = number;
   state.previousNumber = null;
 
-  state.hasPair = false;
-  state.answered = true;
+  // FIRST NUMBER IS NOW ANSWERABLE.
+  // The player must click the displayed number.
+
+  state.correctAnswer = number;
+
+  state.hasPair = true;
+  state.answered = false;
 
   elements.numberDisplay.textContent = number;
 
@@ -203,9 +211,10 @@ function scheduleNextStimulus() {
 
   const elapsed = Date.now() - state.stimulusTime;
 
-  // The interval is measured from the appearance of
-  // the current number, not from the player's response.
-  const remaining = Math.max(0, state.interval - elapsed);
+  const remaining = Math.max(
+    0,
+    state.interval - elapsed
+  );
 
   state.stimulusTimeout = setTimeout(() => {
     if (!state.running) return;
@@ -215,7 +224,8 @@ function scheduleNextStimulus() {
       return;
     }
 
-    if (state.hasPair && !state.answered) {
+    // MISSED ANSWERS NOW INCLUDE THE FIRST NUMBER.
+    if (!state.answered) {
       handleMissedAnswer();
     }
 
@@ -258,7 +268,6 @@ function handleAnswer(answer, button) {
   if (!state.hasPair) return;
   if (state.answered) return;
 
-  // Ignore answers after the level has ended.
   if (Date.now() >= state.levelEndTime) {
     finishLevel();
     return;
@@ -283,18 +292,11 @@ function handleCorrectAnswer(button) {
 
   flashButton(button, "correct");
 
-  const settings = LEVELS[state.level];
-
-  // Level 1 adapts by 5%.
-  // Level 2 adapts by 7%.
   if (state.consecutiveCorrect >= 2) {
     increaseDifficulty();
     state.consecutiveCorrect = 0;
   }
 
-  // Recalculate the next deadline using the updated
-  // interval, while keeping timing anchored to when
-  // the current number first appeared.
   scheduleNextStimulus();
 }
 
@@ -320,9 +322,10 @@ function handleMissedAnswer() {
 
   decreaseDifficulty();
 
-  // Use the exact same sound as an incorrect answer.
+  // EXACT SAME SOUND AS AN INCORRECT ANSWER.
   playErrorSound();
 }
+
 // --------------------------------------------------
 // VISUAL FEEDBACK
 // --------------------------------------------------
@@ -338,7 +341,6 @@ function flashButton(button, type) {
 
   button.classList.remove("correct", "incorrect");
 
-  // Force the browser to restart the feedback state.
   void button.offsetWidth;
 
   button.classList.add(type);
@@ -418,7 +420,7 @@ function playErrorSound() {
     oscillator.stop(context.currentTime + 0.21);
 
   } catch (error) {
-    // Audio is optional. The game continues if unavailable.
+    // Audio is optional.
   }
 }
 
