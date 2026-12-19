@@ -22,8 +22,6 @@ body {
     display: flex;
 }
 
-/* START AND END SCREENS */
-
 #start-screen,
 #break-screen,
 #end-screen {
@@ -45,7 +43,7 @@ body {
 .subtitle {
     color: #aab3c5;
     font-size: 16px;
-    margin-bottom: 40px;
+    margin-bottom: 35px;
 }
 
 #start-button,
@@ -58,16 +56,14 @@ body {
     font-weight: bold;
     border-radius: 10px;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 #start-button:hover,
 #restart-button:hover {
     background: #3262d2;
-    transform: scale(1.04);
 }
 
-/* GAME SCREEN */
+/* GAME */
 
 #game-screen {
     flex-direction: column;
@@ -83,16 +79,19 @@ body {
     margin: 0 auto;
 }
 
-.level-display {
-    font-size: 22px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-
-.timer-display {
-    font-size: 30px;
+.header-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 24px;
     font-weight: bold;
     font-variant-numeric: tabular-nums;
+}
+
+.header-label {
+    color: #8d9bb4;
+    font-size: 12px;
+    letter-spacing: 2px;
 }
 
 .game-content {
@@ -101,7 +100,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 25px;
+    gap: 22px;
 }
 
 .number-display {
@@ -109,12 +108,11 @@ body {
     font-weight: bold;
     min-height: 200px;
     display: flex;
-    justify-content: center;
     align-items: center;
-    color: white;
+    justify-content: center;
 }
 
-.answer-container input {
+#answer-input {
     width: 180px;
     height: 65px;
     text-align: center;
@@ -127,11 +125,20 @@ body {
     outline: none;
 }
 
-.answer-container input::placeholder {
-    color: #77849c;
+.feedback {
+    height: 25px;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-/* KEYPAD */
+.feedback.correct {
+    color: #43dc91;
+}
+
+.feedback.incorrect {
+    color: #ff5968;
+}
 
 .keypad {
     display: grid;
@@ -148,7 +155,6 @@ body {
     font-size: 25px;
     font-weight: bold;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
 }
 
 .key:hover {
@@ -163,41 +169,28 @@ body {
     background: #9c3945;
 }
 
-.clear-key:hover {
-    background: #c04a58;
-}
-
 .enter-key {
     background: #4778ed;
 }
 
-.enter-key:hover {
-    background: #3262d2;
+.final-score {
+    font-size: 65px;
+    font-weight: bold;
+    margin-bottom: 35px;
+    color: #43dc91;
 }
-
-/* BREAK SCREEN */
 
 #break-timer {
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 }
-
-/* MOBILE */
 
 @media (max-width: 500px) {
     #game-screen {
         padding: 18px;
     }
 
-    .game-header {
-        padding: 5px;
-    }
-
-    .level-display {
-        font-size: 17px;
-    }
-
-    .timer-display {
-        font-size: 25px;
+    .header-item {
+        font-size: 19px;
     }
 
     .keypad {
