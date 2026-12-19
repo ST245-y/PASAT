@@ -133,6 +133,7 @@ body {
     align-content: center;
 }
 
+
 .answer-key {
     width: 48px;
     height: 43px;
@@ -148,7 +149,8 @@ body {
 
     cursor: pointer;
 
-    transition: background 0.12s, transform 0.12s;
+    /* Only animate the press, not the colors. */
+    transition: transform 0.12s;
 }
 
 .answer-key:hover {
@@ -160,16 +162,17 @@ body {
 }
 
 .answer-key.correct {
-    background: #39c96b;
-    border-color: #239b4b;
-    color: white;
+    background: #39c96b !important;
+    border-color: #239b4b !important;
+    color: white !important;
 }
 
 .answer-key.incorrect {
-    background: #e94b55;
-    border-color: #bd303b;
-    color: white;
+    background: #e94b55 !important;
+    border-color: #bd303b !important;
+    color: white !important;
 }
+
 
 /* TIMER */
 
